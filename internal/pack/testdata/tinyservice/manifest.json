@@ -1,0 +1,9 @@
+{
+  "name": "Tiny Service",
+  "itemType": "service",
+  "category": "connectors",
+  "version": "0.0.1",
+  "protocol": "1.1",
+  "summary": "Test fixture.",
+  "description": "A throwaway fixture used only by pack_test.go."
+}

@@ -1,0 +1,54 @@
+# Quantbook Registry configuration. Every key is optional; the values shown
+# are the defaults unless noted.
+
+# Address to serve on. Put a reverse proxy with TLS in front, or set
+# tls_cert / tls_key to serve HTTPS directly.
+listen: ":8090"
+
+# Everything the registry stores lives here: blobs/ (the package files,
+# content-addressed) and meta/ (the BadgerDB metadata). Back this up with
+# `registry backup` rather than copying the live directory.
+data_dir: ./data
+
+# "required": a published version starts pending and is invisible to readers
+#   until a credential with the `review` scope approves it.
+# "none": published versions are approved immediately (private registries,
+#   development).
+review: required
+
+# Anonymous reads of approved packages. Only matters when an admin key is set.
+public_read: true
+
+# The root credential. Prefer the REGISTRY_ADMIN_KEY environment variable
+# (it wins over this value). With no admin key the registry is OPEN: no
+# credential is needed for anything, on any address.
+# admin_key: ""
+
+# tls_cert: /etc/registry/tls.crt
+# tls_key: /etc/registry/tls.key
+
+# Honour X-Forwarded-For for per-client rate limiting (only behind a proxy
+# you control).
+trust_proxy: false
+
+limits:
+  max_upload_mb: 512          # one upload (tokens can lower this, not raise it)
+  max_uncompressed_mb: 512    # a module package, decompressed
+  min_free_mb: 256            # refuse uploads below this much free disk
+  anon_rate_per_minute: 600   # requests without a credential, per client (-1 = off)
+
+# Scheduled snapshot (optional). file:///absolute/path/registry-{ts}.tar is
+# written atomically; an https:// URL (a presigned object-store URL, WebDAV, …)
+# receives one PUT. {ts} becomes the UTC time, so each run gets its own name.
+# Old snapshots are not removed.
+# backup:
+#   url: file:///var/backups/registry/registry-{ts}.tar
+#   interval: 24h
+
+# Scheduled incremental copy into another registry (optional): everything that
+# changed since the last run is pushed through the destination's admin API.
+# The destination's admin credential is read from the named environment variable.
+# copy:
+#   url: https://mirror.example.org
+#   token_env: MIRROR_ADMIN_KEY
+#   interval: 1h

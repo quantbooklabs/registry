@@ -1,0 +1,9 @@
+{
+  "name": "Golden Logic",
+  "itemType": "logic",
+  "category": "execution",
+  "version": "1.2.3",
+  "protocol": "1.1",
+  "summary": "Fixture whose package digest is pinned.",
+  "description": "A throwaway fixture: its zip digest was produced by the packer this one replaced, so a change in zip layout or ordering shows up as a digest change."
+}

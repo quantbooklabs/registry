@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.quantbook.app/manifest.schema.json",
+  "$comment": "quantbook protocol 1.1",
+  "title": "Package manifest",
+  "description": "The manifest.json that identifies one version of a Quantbook package: a service, a logic, or a node release. One schema covers all three kinds; conditional rules below say what each kind requires.",
+  "type": "object",
+  "required": ["name", "itemType", "version", "protocol", "summary", "description"],
+  "properties": {
+    "name": { "type": "string", "pattern": "\\S", "maxLength": 100, "description": "Display name. The package identifier is derived from it: lower-cased, every run of characters outside a-z, 0-9 and '.' becomes '-', dots become '-', leading and trailing '-' are dropped." },
+    "author": { "type": "string", "pattern": "\\S", "maxLength": 80, "description": "Free-text display name of the publisher. Cosmetic only." },
+    "itemType": { "enum": ["service", "logic", "node"] },
+    "category": { "type": "string", "pattern": "\\S", "description": "Catalogue category. Required for services and logics; the allowed values are chosen by whoever runs the catalogue." },
+    "version": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(\\.(0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\\+[0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*)?$",
+      "description": "Strict semantic version (SemVer 2.0.0)."
+    },
+    "protocol": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Wire-protocol version, \"major.minor\", the package was built against."
+    },
+    "summary": { "type": "string", "pattern": "\\S", "description": "One-line summary." },
+    "description": { "type": "string", "pattern": "\\S", "description": "Longer plain-text description." },
+    "entry": { "type": "string", "pattern": "\\S", "description": "Path inside the package of the single entry file. Defaults to \"bin\" for a service and \"main.lua\" for a logic. Not valid together with \"platforms\"." },
+    "platforms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^linux-(amd64|arm64)$" },
+      "additionalProperties": { "type": "string", "pattern": "\\S" },
+      "description": "Per-platform entry paths of a multi-platform service, keyed \"<os>-<arch>\"."
+    },
+    "venues": { "type": "array", "items": { "type": "string" } },
+    "license": { "type": "string" },
+    "requires": { "type": "string" },
+    "runtime": { "type": "string" },
+    "sourceUrl": { "type": "string" },
+    "versionNote": { "type": "string", "description": "Release note for this version." },
+    "kind": { "type": "string", "description": "Role of a service beyond running; currently \"agent\" marks an AI agent-chat service." },
+    "models": {
+      "type": "array",
+      "description": "Selectable models of an agent service.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "\\S" },
+          "label": { "type": "string" },
+          "default": { "type": "boolean" }
+        }
+      }
+    },
+    "admin": {
+      "type": "object",
+      "required": ["port", "path"],
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "path": { "type": "string", "pattern": "^[^/\\s?#]+$", "not": { "const": "ui" }, "description": "URL path segment the admin API is mounted under. \"ui\" is reserved for the package's own web interface." }
+      },
+      "description": "Loopback-only admin HTTP API of a service."
+    },
+    "ui": {
+      "type": "object",
+      "required": ["entry"],
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string",
+          "pattern": "^[^/\\\\\\s][^\\\\\\s]*/[^\\\\\\s/]+\\.html$",
+          "not": { "pattern": "(^|/)\\.\\.?(/|$)" },
+          "description": "Path inside the package of the HTML page that is the service's web interface, for example \"ui/index.html\". It must sit in a subdirectory: that directory (the UI root) is served as static files, so the page can load sibling scripts, stylesheets and images with relative URLs. Nothing outside the UI root is served."
+        },
+        "title": { "type": "string", "pattern": "\\S", "maxLength": 40, "description": "Label of the interface's tab in the terminal. Defaults to the package name." },
+        "subscribe": { "type": "array", "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" }, "description": "Dot-separated topic prefixes the interface may subscribe to through the terminal's bridge. A prefix covers itself and every topic below it. Without this the interface receives no live data." },
+        "publish": { "type": "array", "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" }, "description": "Dot-separated topic prefixes the interface may publish envelopes to through the terminal's bridge. Grant sparingly: publishing on order topics lets the interface trade. Without this the interface cannot publish." }
+      },
+      "description": "A web interface the service contributes to the terminal, shown in a sandboxed frame on its own tab. The interface reaches the outside world only through the terminal's bridge: its own service's admin API (when the service declares one) and the topics listed in subscribe and publish. Services only."
+    },
+    "data_format": { "type": "integer", "minimum": 1, "description": "Node releases only: the on-disk data format generation the release reads and writes. A positive integer that increases whenever a release changes the database layout in a way older releases cannot read; a server refuses to start against data written by a newer generation." },
+    "publisherId": false,
+    "slug": false,
+    "_id": false,
+    "_rev": false,
+    "type": false
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "itemType": { "const": "node" } }, "required": ["itemType"] },
+      "then": {
+        "properties": {
+          "category": false, "entry": false, "platforms": false, "admin": false, "ui": false,
+          "venues": false, "kind": false, "models": false
+        }
+      },
+      "else": {
+        "required": ["category"],
+        "properties": { "data_format": false }
+      }
+    },
+    {
+      "if": { "properties": { "itemType": { "const": "logic" } }, "required": ["itemType"] },
+      "then": { "properties": { "platforms": false, "admin": false, "ui": false } }
+    },
+    { "not": { "required": ["entry", "platforms"] } }
+  ]
+}

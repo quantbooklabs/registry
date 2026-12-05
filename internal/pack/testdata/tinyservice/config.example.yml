@@ -1,0 +1,2 @@
+# Fixture config — not a real service, read by pack_test.go only.
+name: tinyservice

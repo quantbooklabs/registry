@@ -1,0 +1,1 @@
+{"name":"Anthropic","itemType":"service","category":"ai","version":"0.1.0","protocol":"1.1","summary":"s","description":"d","kind":"agent","models":[{"id":"m1","label":"M1","default":true}]}

@@ -1,0 +1,39 @@
+# systemd unit for the registry. Install as /etc/systemd/system/registry.service,
+# put the binary at /usr/local/bin/registry and the configuration at
+# /etc/registry/registry.yml (data_dir: /var/lib/registry), then:
+#
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin registry
+#   sudo install -d -o registry -g registry /var/lib/registry
+#   sudo systemctl enable --now registry
+#
+# The admin key stays out of the config file: put it in /etc/registry/registry.env
+# (mode 0600, root-owned) as   REGISTRY_ADMIN_KEY=...
+[Unit]
+Description=Quantbook package registry
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=registry
+Group=registry
+ExecStart=/usr/local/bin/registry serve -config /etc/registry/registry.yml
+EnvironmentFile=-/etc/registry/registry.env
+Restart=on-failure
+RestartSec=3s
+# A graceful stop waits for in-flight transfers; allow a large download to finish.
+TimeoutStopSec=60s
+
+# The registry only needs its data directory (and a temp directory for snapshots).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=false
+ReadWritePaths=/var/lib/registry
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

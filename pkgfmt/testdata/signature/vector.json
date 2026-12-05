@@ -1,0 +1,6 @@
+{
+  "descriptor": "{\"name\":\"quantbook-node\",\"version\":\"0.16.0\",\"kind\":\"node\",\"target\":\"linux-amd64\",\"variant\":\"\",\"channel\":\"stable\",\"sha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"size\":12345,\"protocol\":\"1.1\",\"data_format\":2}",
+  "key_id": "65b60673d6ed884b",
+  "public_key": "ebVWLo/mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ=",
+  "signature": "ed25519:65b60673d6ed884b:VEJ7VmpNTivafNiJX/3scIdYjeH4PNoVixgWa9Vp+LvgswziJNereVpm/pBIHqxG9AAppcPuQxLAD6HtK4MRBw=="
+}
